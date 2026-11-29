@@ -124,13 +124,13 @@ export function HomepageClient({
                     <span>{locale === "ar" ? "تسوقي الآن" : "Shop Now"}</span>
                     <Arrow className="w-3.5 h-3.5" />
                   </Link>
-
-                  <p className="font-script text-base sm:text-xl md:text-2xl text-[#A66B72] select-none">
-                    {locale === "ar"
-                      ? "ملابس أنيقة لمزاج أفضل ♡"
-                      : "Good Clothes Better Mood ♡"}
-                  </p>
                 </div>
+
+                <p className="font-script text-base sm:text-xl md:text-2xl text-[#A66B72] select-none pt-1 sm:pt-2">
+                  {locale === "ar"
+                    ? "ملابس أنيقة لمزاج أفضل ♡"
+                    : "Good Clothes Better Mood ♡"}
+                </p>
               </div>
             </div>
           </div>

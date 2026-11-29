@@ -74,7 +74,7 @@ export function StoreHeader() {
     <>
       <header className="bg-white/95 backdrop-blur-md sticky top-0 z-50">
         <div className="container mx-auto px-4">
-          <div className="flex items-center justify-between min-h-[64px] sm:min-h-[72px] md:min-h-[84px] py-1">
+          <div className="relative flex items-center justify-between min-h-[64px] sm:min-h-[72px] md:min-h-[84px] py-1">
             {/* Left Column: Mobile Hamburger (w-24) / Desktop Nav Links (flex-1) */}
             <div className="w-24 md:w-auto md:flex-1 flex items-center">
               {/* Mobile: Hamburger Left (or Right in RTL) */}
@@ -116,7 +116,10 @@ export function StoreHeader() {
             </div>
 
             {/* Logo: Prominent, Centered on Mobile & Desktop - completely frameless */}
-            <div className="flex items-center justify-center flex-1 md:flex-initial px-1">
+            <div
+              className="absolute left-1/2 top-1/2 z-10 flex items-center justify-center px-1"
+              style={{ transform: 'translate(calc(-50% + 7px), -50%)' }}
+            >
               <Link href="/" className="flex items-center justify-center py-0.5 outline-none focus:outline-none border-0 ring-0 select-none">
                 <Image
                   src="/images/fatma-logo-transparent.png"
