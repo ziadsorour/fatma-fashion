@@ -215,7 +215,7 @@ export function HomepageClient({
             {/* Promo Card: Boutique Clothing Rack (Hidden on small mobile to give products full priority, visible on desktop/large screens) */}
             <div className="hidden lg:flex relative rounded-2xl overflow-hidden shadow-sm border border-[#E8D7C9] group min-h-[380px] flex-col justify-end p-6 bg-white">
               <Image
-                src="/images/mockup-assets/featured-collection-card.jpg"
+                src="/images/featured-collection.jpg"
                 alt="FATMA Boutique Collection"
                 fill
                 className="object-cover object-top group-hover:scale-105 transition-transform duration-700"
