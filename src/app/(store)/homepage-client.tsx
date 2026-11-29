@@ -49,53 +49,8 @@ export function HomepageClient({
       ? "/images/mockup-assets/hero-bg-ar.jpg"
       : "/images/mockup-assets/hero-bg-en.jpg";
 
-  // Mockup Featured Products (Striped Sweater, Cozy Set, Little Black Dress)
-  const stripedSweater = featuredProducts.find((p) => p.slug === "striped-knit-sweater") || {
-    id: "97cb9d96-fdfd-4870-a940-92582b00b10f",
-    slug: "striped-knit-sweater",
-    nameEn: "Striped Knit Sweater",
-    nameAr: "سويتر تريكو مخطط",
-    price: 65000,
-    imageUrl: "/images/mockup-assets/product-striped-sweater.jpg",
-    firstVariantId: "11bd1868-9ee5-4510-b4ab-e030992ec279",
-    firstVariantSize: "M",
-    firstVariantColor: "Striped",
-    firstVariantColorAr: "مخطط",
-    firstVariantSku: "FM-SWEATER-STRIPED-M",
-    firstVariantStock: 15,
-  };
-
-  const cozySet = featuredProducts.find((p) => p.slug === "cozy-set") || {
-    id: "efe503ff-3cf8-4719-8347-0fed4df21cfc",
-    slug: "cozy-set",
-    nameEn: "Cozy Set",
-    nameAr: "طقم كوزي وردي",
-    price: 85000,
-    imageUrl: "/images/mockup-assets/product-cozy-set.jpg",
-    firstVariantId: "dd1cb1fd-1cd5-4a08-952e-5e19a4661ada",
-    firstVariantSize: "M",
-    firstVariantColor: "Pink",
-    firstVariantColorAr: "وردي",
-    firstVariantSku: "FM-SET-COZY-PINK-M",
-    firstVariantStock: 12,
-  };
-
-  const blackDress = featuredProducts.find((p) => p.slug === "little-black-dress") || {
-    id: "28e683cc-58a8-414f-84bf-4dd85fd334cc",
-    slug: "little-black-dress",
-    nameEn: "Little Black Dress",
-    nameAr: "فستان أسود قصير",
-    price: 75000,
-    imageUrl: "/images/mockup-assets/product-black-dress.jpg",
-    firstVariantId: "c5512aef-17ed-43bf-b048-ef2a9d9b72af",
-    firstVariantSize: "M",
-    firstVariantColor: "Black",
-    firstVariantColorAr: "أسود",
-    firstVariantSku: "FM-DRESS-LBD-M",
-    firstVariantStock: 8,
-  };
-
-  const mockupFeaturedCards = [stripedSweater, cozySet, blackDress];
+  // Featured strip: real featured products from the catalog
+  const mockupFeaturedCards = featuredProducts.slice(0, 3);
 
   const handleQuickAdd = (p: any, e: React.MouseEvent) => {
     e.preventDefault();
