@@ -58,6 +58,11 @@ export async function middleware(request: NextRequest) {
     }
   }
 
+  // Wishlist is client-side (local storage) - guests can view it without login
+  if (pathname === '/account/wishlist') {
+    return NextResponse.next();
+  }
+
   // Protect account routes
   if (pathname.startsWith('/account') || pathname.startsWith('/api/account')) {
     const token = request.cookies.get('auth-token')?.value;

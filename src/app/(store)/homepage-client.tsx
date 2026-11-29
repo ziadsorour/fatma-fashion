@@ -190,11 +190,11 @@ export function HomepageClient({
               <span className="text-[10px] sm:text-xs font-bold tracking-widest text-[#A66B72] uppercase block mb-0.5 sm:mb-1">
                 {locale === "ar" ? "مجموعة مميزة" : "FEATURED COLLECTION"}
               </span>
-              <h2 className="text-lg sm:text-2xl md:text-3xl lg:text-4xl font-bold text-charcoal">
+              <h2 className="text-base sm:text-2xl md:text-3xl lg:text-4xl font-bold text-charcoal">
                 {locale === "ar"
                   ? "إطلالتك المفضلة القادمة"
                   : "Your Next Favorite Look"}
-                <span className="font-script text-[#A66B72] text-2xl sm:text-3xl md:text-4xl inline-block mx-1.5 align-middle">
+                <span className="font-script text-[#A66B72] text-xl sm:text-3xl md:text-4xl inline-block mx-1 align-middle">
                   ♡
                 </span>
               </h2>
