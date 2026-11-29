@@ -5,9 +5,9 @@ import { requireAdmin } from '@/lib/auth/middleware';
 // GET /api/admin/settings — Get all store settings as key-value pairs
 export async function GET(request: NextRequest) {
   try {
-    requireAdmin(request);
+    await requireAdmin(request);
 
-    const rows = (db as any).$client
+    const rows = await (db as any).$client
       .prepare('SELECT key, value FROM store_settings')
       .all();
 
@@ -28,9 +28,9 @@ export async function GET(request: NextRequest) {
 // PUT /api/admin/settings — Update settings (upsert key-value pairs)
 export async function PUT(request: NextRequest) {
   try {
-    requireAdmin(request);
+    await requireAdmin(request);
 
-    const body = await request.json();
+    const body: any = await request.json();
     const { settings } = body;
 
     if (!settings || typeof settings !== 'object') {
@@ -38,22 +38,17 @@ export async function PUT(request: NextRequest) {
     }
 
     const now = Math.floor(Date.now() / 1000);
-    const upsert = (db as any).$client.prepare(
-      `INSERT INTO store_settings (key, value, updated_at)
-       VALUES (?, ?, ?)
-       ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`
+    await (db as any).$client.batch(
+      Object.entries(settings).map(([key, value]) => ({
+        sql: `INSERT INTO store_settings (key, value, updated_at)
+         VALUES (?, ?, ?)
+         ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`,
+        params: [key, String(value), now],
+      }))
     );
 
-    const transaction = (db as any).$client.transaction((entries: [string, string][]) => {
-      for (const [key, value] of entries) {
-        upsert.run(key, String(value), now);
-      }
-    });
-
-    transaction(Object.entries(settings));
-
     // Return updated settings
-    const rows = (db as any).$client
+    const rows = await (db as any).$client
       .prepare('SELECT key, value FROM store_settings')
       .all();
 

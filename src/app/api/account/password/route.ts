@@ -6,12 +6,12 @@ import bcrypt from 'bcryptjs';
 // PUT /api/account/password — Change password
 export async function PUT(request: NextRequest) {
   try {
-    const authUser = getAuthUser(request);
+    const authUser = await getAuthUser(request);
     if (!authUser) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const body = await request.json();
+    const body: any = await request.json();
     const { current_password, new_password } = body;
 
     if (!current_password || !new_password) {
@@ -23,7 +23,7 @@ export async function PUT(request: NextRequest) {
     }
 
     // Get current password hash
-    const user = (db as any).$client
+    const user = await (db as any).$client
       .prepare('SELECT password_hash FROM users WHERE id = ?')
       .get(authUser.id);
 
@@ -41,7 +41,7 @@ export async function PUT(request: NextRequest) {
     const newHash = await bcrypt.hash(new_password, 12);
     const now = Math.floor(Date.now() / 1000);
 
-    (db as any).$client
+    await (db as any).$client
       .prepare('UPDATE users SET password_hash = ?, updated_at = ? WHERE id = ?')
       .run(newHash, now, authUser.id);
 

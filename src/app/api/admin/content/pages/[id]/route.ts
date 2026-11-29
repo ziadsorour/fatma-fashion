@@ -8,10 +8,10 @@ export async function PUT(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    requireAdmin(request);
+    await requireAdmin(request);
     const { id } = await params;
 
-    const existing = (db as any).$client
+    const existing = await (db as any).$client
       .prepare('SELECT * FROM cms_pages WHERE id = ?')
       .get(id);
 
@@ -19,7 +19,7 @@ export async function PUT(
       return NextResponse.json({ error: 'Page not found' }, { status: 404 });
     }
 
-    const body = await request.json();
+    const body: any = await request.json();
     const {
       slug,
       title_ar,
@@ -35,7 +35,7 @@ export async function PUT(
 
     // Check slug uniqueness if changing
     if (slug && slug !== existing.slug) {
-      const slugExists = (db as any).$client
+      const slugExists = await (db as any).$client
         .prepare('SELECT id FROM cms_pages WHERE slug = ? AND id != ?')
         .get(slug, id);
       if (slugExists) {
@@ -45,7 +45,7 @@ export async function PUT(
 
     const now = Math.floor(Date.now() / 1000);
 
-    (db as any).$client
+    await (db as any).$client
       .prepare(
         `UPDATE cms_pages
          SET slug = COALESCE(?, slug),
@@ -76,7 +76,7 @@ export async function PUT(
         id
       );
 
-    const page = (db as any).$client
+    const page = await (db as any).$client
       .prepare('SELECT * FROM cms_pages WHERE id = ?')
       .get(id);
 
@@ -95,10 +95,10 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    requireAdmin(request);
+    await requireAdmin(request);
     const { id } = await params;
 
-    const existing = (db as any).$client
+    const existing = await (db as any).$client
       .prepare('SELECT * FROM cms_pages WHERE id = ?')
       .get(id);
 
@@ -106,7 +106,7 @@ export async function DELETE(
       return NextResponse.json({ error: 'Page not found' }, { status: 404 });
     }
 
-    (db as any).$client
+    await (db as any).$client
       .prepare('DELETE FROM cms_pages WHERE id = ?')
       .run(id);
 

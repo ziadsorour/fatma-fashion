@@ -14,7 +14,7 @@ export async function POST(request: NextRequest) {
     }
 
     const sqlite = (db as any).$client;
-    const existing = sqlite.prepare('SELECT id FROM users WHERE email = ?').get(email);
+    const existing = await sqlite.prepare('SELECT id FROM users WHERE email = ?').get(email);
     if (existing) {
       return NextResponse.json({ error: 'Email already registered' }, { status: 409 });
     }
@@ -23,12 +23,12 @@ export async function POST(request: NextRequest) {
     const id = generateId();
     const now = Date.now();
 
-    sqlite.prepare(
+    await sqlite.prepare(
       'INSERT INTO users (id, email, password_hash, name, phone, role, email_verified, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, 0, ?, ?)'
     ).run(id, email, passwordHash, name, phone || null, 'customer', now, now);
 
     // Create customer profile
-    sqlite.prepare(
+    await sqlite.prepare(
       'INSERT INTO customer_profiles (id, user_id, phone, lifetime_spent, order_count, created_at) VALUES (?, ?, ?, 0, 0, ?)'
     ).run(generateId(), id, phone || null, now);
 

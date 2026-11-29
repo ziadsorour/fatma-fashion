@@ -36,7 +36,7 @@ export default function CartPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ code: couponInput, subtotal }),
       });
-      const data = await res.json();
+      const data: any = await res.json();
       if (data.valid) {
         setCoupon(couponInput, data.discount);
         toast({ title: t('cart.couponApplied'), variant: 'success' });

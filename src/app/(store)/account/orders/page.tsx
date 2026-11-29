@@ -24,7 +24,7 @@ export default function OrdersPage() {
     try {
       const res = await fetch(`/api/account/orders?page=${page}&limit=10`);
       if (res.ok) {
-        const data = await res.json();
+        const data: any = await res.json();
         setOrders(data.orders || []);
         setTotalPages(data.totalPages || 1);
       }

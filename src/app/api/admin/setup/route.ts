@@ -6,7 +6,7 @@ import crypto from 'crypto';
 // GET /api/admin/setup — Check if an admin already exists
 export async function GET() {
   try {
-    const existingAdmin = (db as any).$client
+    const existingAdmin = await (db as any).$client
       .prepare("SELECT COUNT(*) as count FROM users WHERE role = 'admin'")
       .get();
 
@@ -21,7 +21,7 @@ export async function GET() {
 export async function POST(request: NextRequest) {
   try {
     // Check if any admin users already exist
-    const existingAdmin = (db as any).$client
+    const existingAdmin = await (db as any).$client
       .prepare("SELECT COUNT(*) as count FROM users WHERE role = 'admin'")
       .get();
 
@@ -32,7 +32,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const body = await request.json();
+    const body: any = await request.json();
     const { name, email, password } = body;
 
     if (!name || !email || !password) {
@@ -47,13 +47,13 @@ export async function POST(request: NextRequest) {
     const passwordHash = await bcrypt.hash(password, 12);
 
     // Check if email already registered as customer
-    const existingUser = (db as any).$client
+    const existingUser = await (db as any).$client
       .prepare('SELECT id FROM users WHERE email = ?')
       .get(email);
 
     if (existingUser) {
       // Upgrade existing account to admin
-      (db as any).$client
+      await (db as any).$client
         .prepare("UPDATE users SET role = 'admin', name = ?, password_hash = ?, updated_at = ? WHERE email = ?")
         .run(name, passwordHash, now, email);
 
@@ -65,7 +65,7 @@ export async function POST(request: NextRequest) {
     }
 
     const id = crypto.randomUUID();
-    (db as any).$client
+    await (db as any).$client
       .prepare(
         `INSERT INTO users (id, email, password_hash, name, role, email_verified, created_at, updated_at)
          VALUES (?, ?, ?, ?, 'admin', 1, ?, ?)`

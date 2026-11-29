@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { db } from '@/lib/db';
+import { getSqlite } from '@/lib/db';
 import { compare } from 'bcryptjs';
-import { sign } from 'jsonwebtoken';
+import { SignJWT } from 'jose';
 
 const JWT_SECRET = process.env.NEXTAUTH_SECRET || 'fatma-dev-secret';
 
@@ -12,8 +12,8 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Email and password required' }, { status: 400 });
     }
 
-    const sqlite = (db as any).$client;
-    const user = sqlite.prepare('SELECT * FROM users WHERE email = ?').get(email);
+    const sqlite = getSqlite();
+    const user = await sqlite.prepare('SELECT * FROM users WHERE email = ?').get(email);
 
     if (!user || !user.password_hash) {
       return NextResponse.json({ success: false, error: 'Invalid credentials' }, { status: 401 });
@@ -24,11 +24,11 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: false, error: 'Invalid credentials' }, { status: 401 });
     }
 
-    const token = sign(
-      { id: user.id, email: user.email, name: user.name, role: user.role },
-      JWT_SECRET,
-      { expiresIn: '30d' }
-    );
+    const token = await new SignJWT({ id: user.id, email: user.email, name: user.name, role: user.role })
+      .setProtectedHeader({ alg: 'HS256' })
+      .setIssuedAt()
+      .setExpirationTime('30d')
+      .sign(new TextEncoder().encode(JWT_SECRET));
 
     const response = NextResponse.json({
       success: true,

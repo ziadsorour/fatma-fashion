@@ -39,7 +39,7 @@ export default function SettingsPage() {
         body: JSON.stringify(profileForm),
       });
       if (res.ok) { setSaved(true); setTimeout(() => setSaved(false), 3000); }
-      else { const d = await res.json(); setError(d.error || 'Failed'); }
+      else { const d: any = await res.json(); setError(d.error || 'Failed'); }
     } catch { setError('Network error'); }
     finally { setSaving(false); }
   }
@@ -60,7 +60,7 @@ export default function SettingsPage() {
         body: JSON.stringify({ currentPassword: passwordForm.currentPassword, newPassword: passwordForm.newPassword }),
       });
       if (res.ok) { setPasswordSuccess(true); setPasswordForm({ currentPassword: '', newPassword: '', confirmPassword: '' }); }
-      else { const d = await res.json(); setPasswordError(d.error || 'Failed'); }
+      else { const d: any = await res.json(); setPasswordError(d.error || 'Failed'); }
     } catch { setPasswordError('Network error'); }
     finally { setChangingPassword(false); }
   }

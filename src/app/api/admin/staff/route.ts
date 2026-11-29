@@ -7,9 +7,9 @@ import bcrypt from 'bcryptjs';
 // GET /api/admin/staff — List staff users (role != 'customer')
 export async function GET(request: NextRequest) {
   try {
-    requireAdmin(request);
+    await requireAdmin(request);
 
-    const staff = (db as any).$client
+    const staff = await (db as any).$client
       .prepare(
         `SELECT id, email, name, phone, role, email_verified, created_at, updated_at
          FROM users
@@ -30,9 +30,9 @@ export async function GET(request: NextRequest) {
 // POST /api/admin/staff — Create staff user
 export async function POST(request: NextRequest) {
   try {
-    requireAdmin(request);
+    await requireAdmin(request);
 
-    const body = await request.json();
+    const body: any = await request.json();
     const { name, email, password, role, phone } = body;
 
     if (!name || !email || !password || !role) {
@@ -45,7 +45,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Check email uniqueness
-    const existingEmail = (db as any).$client
+    const existingEmail = await (db as any).$client
       .prepare('SELECT id FROM users WHERE email = ?')
       .get(email);
 
@@ -57,14 +57,14 @@ export async function POST(request: NextRequest) {
     const now = Math.floor(Date.now() / 1000);
     const passwordHash = await bcrypt.hash(password, 12);
 
-    (db as any).$client
+    await (db as any).$client
       .prepare(
         `INSERT INTO users (id, email, password_hash, name, phone, role, email_verified, created_at, updated_at)
          VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?)`
       )
       .run(id, email, passwordHash, name, phone ?? null, role, now, now);
 
-    const user = (db as any).$client
+    const user = await (db as any).$client
       .prepare('SELECT id, email, name, phone, role, email_verified, created_at, updated_at FROM users WHERE id = ?')
       .get(id);
 

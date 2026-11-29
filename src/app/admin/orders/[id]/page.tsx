@@ -12,14 +12,14 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
 
   try {
     const sqlite = (db as any).$client;
-    order = sqlite.prepare('SELECT * FROM orders WHERE id = ?').get(id);
+    order = await sqlite.prepare('SELECT * FROM orders WHERE id = ?').get(id);
     if (order) {
-      orderItems = sqlite.prepare(`
+      orderItems = await sqlite.prepare(`
         SELECT oi.*, pi.url as image_url FROM order_items oi
         LEFT JOIN product_images pi ON pi.product_id = oi.product_id AND pi.is_primary = 1
         WHERE oi.order_id = ?
       `).all(id);
-      statusHistory = sqlite.prepare('SELECT * FROM order_status_history WHERE order_id = ? ORDER BY created_at DESC').all(id);
+      statusHistory = await sqlite.prepare('SELECT * FROM order_status_history WHERE order_id = ? ORDER BY created_at DESC').all(id);
     }
   } catch (e) { console.error(e); }
 

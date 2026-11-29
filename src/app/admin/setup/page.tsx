@@ -31,7 +31,7 @@ export default function AdminSetupPage() {
   async function checkAdminExists() {
     try {
       const res = await fetch('/api/admin/setup');
-      const data = await res.json();
+      const data: any = await res.json();
       setHasAdmin(data.hasAdmin);
     } catch {
       setError('Failed to check admin status');
@@ -67,7 +67,7 @@ export default function AdminSetupPage() {
         }),
       });
 
-      const data = await res.json();
+      const data: any = await res.json();
 
       if (!res.ok) {
         setError(data.error || 'Failed to create admin account');

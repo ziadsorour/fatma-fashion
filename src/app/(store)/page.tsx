@@ -3,7 +3,7 @@ import { HomepageClient } from './homepage-client';
 
 export const dynamic = 'force-dynamic';
 
-export default function HomePage() {
+export default async function HomePage() {
   let categories: any[] = [];
   let newArrivals: any[] = [];
   let bestSellers: any[] = [];
@@ -11,11 +11,11 @@ export default function HomePage() {
   let cmsSections: any[] = [];
 
   try {
-    categories = getCategories();
-    newArrivals = getPublishedProducts({ limit: 8, sort: 'newest' });
-    bestSellers = getPublishedProducts({ limit: 8, bestseller: true });
-    featuredProducts = getPublishedProducts({ limit: 6, featured: true });
-    cmsSections = getCmsSections('homepage');
+    categories = await getCategories();
+    newArrivals = await getPublishedProducts({ limit: 8, sort: 'newest' });
+    bestSellers = await getPublishedProducts({ limit: 8, bestseller: true });
+    featuredProducts = await getPublishedProducts({ limit: 6, featured: true });
+    cmsSections = await getCmsSections('homepage');
   } catch (e) {
     // DB not initialized yet - show setup prompt
     console.log('Database not initialized yet. Run: npx tsx src/lib/db/seed.ts');

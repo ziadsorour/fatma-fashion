@@ -6,18 +6,18 @@ import crypto from 'crypto';
 // GET /api/admin/content/sections — List CMS sections
 export async function GET(request: NextRequest) {
   try {
-    requireAdmin(request);
+    await requireAdmin(request);
 
     const { searchParams } = new URL(request.url);
     const page = searchParams.get('page');
 
     let sections;
     if (page) {
-      sections = (db as any).$client
+      sections = await (db as any).$client
         .prepare('SELECT * FROM cms_sections WHERE page = ? ORDER BY display_order ASC')
         .all(page);
     } else {
-      sections = (db as any).$client
+      sections = await (db as any).$client
         .prepare('SELECT * FROM cms_sections ORDER BY page, display_order ASC')
         .all();
     }
@@ -34,9 +34,9 @@ export async function GET(request: NextRequest) {
 // POST /api/admin/content/sections — Create CMS section
 export async function POST(request: NextRequest) {
   try {
-    requireAdmin(request);
+    await requireAdmin(request);
 
-    const body = await request.json();
+    const body: any = await request.json();
     const {
       page,
       section_type,
@@ -58,7 +58,7 @@ export async function POST(request: NextRequest) {
     const id = crypto.randomUUID();
     const now = Math.floor(Date.now() / 1000);
 
-    (db as any).$client
+    await (db as any).$client
       .prepare(
         `INSERT INTO cms_sections (id, page, section_type, title_ar, title_en, subtitle_ar, subtitle_en, content, image_url, link_url, display_order, is_visible, created_at, updated_at)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
@@ -80,7 +80,7 @@ export async function POST(request: NextRequest) {
         now
       );
 
-    const section = (db as any).$client
+    const section = await (db as any).$client
       .prepare('SELECT * FROM cms_sections WHERE id = ?')
       .get(id);
 

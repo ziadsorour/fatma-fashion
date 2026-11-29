@@ -21,7 +21,7 @@ export default function TrackOrderPage() {
     setLoading(true); setError(''); setOrder(null);
     try {
       const res = await fetch(`/api/orders/track?number=${encodeURIComponent(orderNumber)}&phone=${encodeURIComponent(phone)}`);
-      const data = await res.json();
+      const data: any = await res.json();
       if (data.order) setOrder(data.order); else setError(locale === 'ar' ? 'لم يتم العثور على الطلب' : 'Order not found');
     } catch { setError(locale === 'ar' ? 'حصل خطأ' : 'Error'); }
     setLoading(false);

@@ -37,7 +37,7 @@ export default function StaffPage() {
   async function loadStaff() {
     try {
       const res = await fetch('/api/admin/staff');
-      if (res.ok) { const data = await res.json(); setStaff(data.staff || []); }
+      if (res.ok) { const data: any = await res.json(); setStaff(data.staff || []); }
     } catch (e) { console.error(e); }
     finally { setLoading(false); }
   }
@@ -50,14 +50,14 @@ export default function StaffPage() {
           method: 'PUT', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ name: form.name, email: form.email, role: form.role }),
         });
-        if (!res.ok) { const d = await res.json(); setError(d.error || 'Failed'); return; }
+        if (!res.ok) { const d: any = await res.json(); setError(d.error || 'Failed'); return; }
       } else {
         if (!form.password || form.password.length < 8) { setError('Password must be at least 8 characters'); return; }
         const res = await fetch('/api/admin/staff', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(form),
         });
-        if (!res.ok) { const d = await res.json(); setError(d.error || 'Failed'); return; }
+        if (!res.ok) { const d: any = await res.json(); setError(d.error || 'Failed'); return; }
       }
       await loadStaff(); setAdding(false); setEditing(null);
       setForm({ name: '', email: '', password: '', role: 'support' });
@@ -68,7 +68,7 @@ export default function StaffPage() {
   async function handleDelete(id: string) {
     if (!confirm('Are you sure you want to remove this staff member?')) return;
     const res = await fetch(`/api/admin/staff/${id}`, { method: 'DELETE' });
-    if (!res.ok) { const d = await res.json(); alert(d.error || 'Failed'); return; }
+    if (!res.ok) { const d: any = await res.json(); alert(d.error || 'Failed'); return; }
     await loadStaff();
   }
 

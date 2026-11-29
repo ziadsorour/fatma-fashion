@@ -6,9 +6,9 @@ import crypto from 'crypto';
 // GET /api/admin/coupons — List all coupons with usage stats
 export async function GET(request: NextRequest) {
   try {
-    requireAdmin(request);
+    await requireAdmin(request);
 
-    const coupons = (db as any).$client
+    const coupons = await (db as any).$client
       .prepare(
         `SELECT
            c.*,
@@ -33,9 +33,9 @@ export async function GET(request: NextRequest) {
 // POST /api/admin/coupons — Create coupon
 export async function POST(request: NextRequest) {
   try {
-    requireAdmin(request);
+    await requireAdmin(request);
 
-    const body = await request.json();
+    const body: any = await request.json();
     const {
       code,
       type,
@@ -62,7 +62,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Check code uniqueness
-    const existingCode = (db as any).$client
+    const existingCode = await (db as any).$client
       .prepare('SELECT id FROM coupons WHERE code = ?')
       .get(code.toUpperCase());
 
@@ -73,7 +73,7 @@ export async function POST(request: NextRequest) {
     const id = crypto.randomUUID();
     const now = Math.floor(Date.now() / 1000);
 
-    (db as any).$client
+    await (db as any).$client
       .prepare(
         `INSERT INTO coupons (id, code, type, value, min_order_value, max_discount, start_date, end_date, total_limit, per_customer_limit, usage_count, applies_to_products, applies_to_categories, new_customers_only, is_active, created_at, updated_at)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?)`
@@ -97,7 +97,7 @@ export async function POST(request: NextRequest) {
         now
       );
 
-    const coupon = (db as any).$client
+    const coupon = await (db as any).$client
       .prepare('SELECT * FROM coupons WHERE id = ?')
       .get(id);
 

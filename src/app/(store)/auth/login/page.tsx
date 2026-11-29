@@ -38,7 +38,7 @@ function LoginForm() {
         body: JSON.stringify(formData),
       });
 
-      const data = await res.json();
+      const data: any = await res.json();
 
       if (!res.ok) {
         setError(data.error || t('auth.invalidCredentials'));

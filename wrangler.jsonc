@@ -1,0 +1,29 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "fatma-fashion",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "fatma-fashion-db",
+      "database_id": "REPLACE_D1_ID",
+      "migrations_dir": "drizzle/migrations"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "UPLOADS",
+      "bucket_name": "fatma-fashion-uploads"
+    }
+  ],
+  "vars": {
+    "NEXTJS_ENV": "production",
+    "STORE_URL": "https://fatma-fashion.pages.dev"
+  }
+}

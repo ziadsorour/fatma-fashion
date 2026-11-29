@@ -77,7 +77,7 @@ export default function AdminShippingPage() {
   const fetchZones = useCallback(async () => {
     try {
       const res = await fetch("/api/admin/shipping");
-      const data = await res.json();
+      const data: any = await res.json();
       setZones(data.zones || []);
     } catch {
       toast({ title: "Failed to load shipping zones", variant: "error" });
@@ -146,7 +146,7 @@ export default function AdminShippingPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
       });
-      const data = await res.json();
+      const data: any = await res.json();
 
       if (data.success) {
         toast({
@@ -173,7 +173,7 @@ export default function AdminShippingPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id: zone.id, is_active: !zone.is_active }),
       });
-      const data = await res.json();
+      const data: any = await res.json();
       if (data.success) {
         setZones((prev) =>
           prev.map((z) =>
@@ -194,7 +194,7 @@ export default function AdminShippingPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id }),
       });
-      const data = await res.json();
+      const data: any = await res.json();
       if (data.success) {
         toast({ title: "Zone deleted", variant: "success" });
         setZones((prev) => prev.filter((z) => z.id !== id));

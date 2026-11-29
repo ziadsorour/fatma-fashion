@@ -516,6 +516,7 @@ function seedCategories() {
       slug: cat.slug,
       descriptionAr: cat.descAr,
       descriptionEn: cat.descEn,
+      imageUrl: `/images/categories/${cat.slug}.jpg`,
       displayOrder: cat.order,
       isVisible: 1,
       createdAt: now(),

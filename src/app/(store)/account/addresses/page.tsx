@@ -34,7 +34,7 @@ export default function AddressesPage() {
   async function loadAddresses() {
     try {
       const res = await fetch('/api/account/addresses');
-      if (res.ok) { const data = await res.json(); setAddresses(data.addresses || []); }
+      if (res.ok) { const data: any = await res.json(); setAddresses(data.addresses || []); }
     } catch (e) { console.error(e); }
     finally { setLoading(false); }
   }

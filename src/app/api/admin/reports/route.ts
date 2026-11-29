@@ -5,7 +5,7 @@ import { requireAdmin } from '@/lib/auth/middleware';
 // GET /api/admin/reports — Generate reports
 export async function GET(request: NextRequest) {
   try {
-    requireAdmin(request);
+    await requireAdmin(request);
 
     const { searchParams } = new URL(request.url);
     const type = searchParams.get('type') || 'sales';
@@ -26,15 +26,15 @@ export async function GET(request: NextRequest) {
 
     switch (type) {
       case 'sales':
-        return NextResponse.json({ report: generateSalesReport(dateFilter, fromTs, toTs) });
+        return NextResponse.json({ report: await generateSalesReport(dateFilter, fromTs, toTs) });
       case 'products':
-        return NextResponse.json({ report: generateProductsReport(dateFilter, fromTs, toTs) });
+        return NextResponse.json({ report: await generateProductsReport(dateFilter, fromTs, toTs) });
       case 'categories':
-        return NextResponse.json({ report: generateCategoriesReport(dateFilter, fromTs, toTs) });
+        return NextResponse.json({ report: await generateCategoriesReport(dateFilter, fromTs, toTs) });
       case 'customers':
-        return NextResponse.json({ report: generateCustomersReport(dateFilter, fromTs, toTs) });
+        return NextResponse.json({ report: await generateCustomersReport(dateFilter, fromTs, toTs) });
       case 'coupons':
-        return NextResponse.json({ report: generateCouponsReport(dateFilter, fromTs, toTs) });
+        return NextResponse.json({ report: await generateCouponsReport(dateFilter, fromTs, toTs) });
       default:
         return NextResponse.json({ error: 'Invalid report type. Use: sales, products, categories, customers, coupons' }, { status: 400 });
     }
@@ -53,8 +53,8 @@ function buildDateFilter(from: number | null, to: number | null): string {
   return conditions.length > 0 ? 'AND ' + conditions.join(' AND ') : '';
 }
 
-function generateSalesReport(dateFilter: string, from: number | null, to: number | null) {
-  const summary = (db as any).$client
+async function generateSalesReport(dateFilter: string, from: number | null, to: number | null) {
+  const summary = await (db as any).$client
     .prepare(
       `SELECT
          COUNT(*) as total_orders,
@@ -67,7 +67,7 @@ function generateSalesReport(dateFilter: string, from: number | null, to: number
     )
     .get();
 
-  const byStatus = (db as any).$client
+  const byStatus = await (db as any).$client
     .prepare(
       `SELECT status, COUNT(*) as count, COALESCE(SUM(total), 0) as revenue
        FROM orders o
@@ -77,7 +77,7 @@ function generateSalesReport(dateFilter: string, from: number | null, to: number
     )
     .all();
 
-  const byPaymentStatus = (db as any).$client
+  const byPaymentStatus = await (db as any).$client
     .prepare(
       `SELECT payment_status, COUNT(*) as count, COALESCE(SUM(total), 0) as revenue
        FROM orders o
@@ -96,8 +96,8 @@ function generateSalesReport(dateFilter: string, from: number | null, to: number
   };
 }
 
-function generateProductsReport(dateFilter: string, from: number | null, to: number | null) {
-  const topByQuantity = (db as any).$client
+async function generateProductsReport(dateFilter: string, from: number | null, to: number | null) {
+  const topByQuantity = await (db as any).$client
     .prepare(
       `SELECT
          oi.product_id,
@@ -116,7 +116,7 @@ function generateProductsReport(dateFilter: string, from: number | null, to: num
     )
     .all();
 
-  const topByRevenue = (db as any).$client
+  const topByRevenue = await (db as any).$client
     .prepare(
       `SELECT
          oi.product_id,
@@ -143,8 +143,8 @@ function generateProductsReport(dateFilter: string, from: number | null, to: num
   };
 }
 
-function generateCategoriesReport(dateFilter: string, from: number | null, to: number | null) {
-  const salesByCategory = (db as any).$client
+async function generateCategoriesReport(dateFilter: string, from: number | null, to: number | null) {
+  const salesByCategory = await (db as any).$client
     .prepare(
       `SELECT
          c.id as category_id,
@@ -170,14 +170,14 @@ function generateCategoriesReport(dateFilter: string, from: number | null, to: n
   };
 }
 
-function generateCustomersReport(dateFilter: string, from: number | null, to: number | null) {
+async function generateCustomersReport(dateFilter: string, from: number | null, to: number | null) {
   // New customers in period
   const userDateFilter: string[] = [];
   if (from) userDateFilter.push(`created_at >= ${from}`);
   if (to) userDateFilter.push(`created_at <= ${to}`);
   const userWhere = userDateFilter.length > 0 ? 'WHERE ' + userDateFilter.join(' AND ') : '';
 
-  const newCustomers = (db as any).$client
+  const newCustomers = await (db as any).$client
     .prepare(
       `SELECT COUNT(*) as count
        FROM users
@@ -185,7 +185,7 @@ function generateCustomersReport(dateFilter: string, from: number | null, to: nu
     )
     .get();
 
-  const topSpenders = (db as any).$client
+  const topSpenders = await (db as any).$client
     .prepare(
       `SELECT
          o.user_id,
@@ -210,8 +210,8 @@ function generateCustomersReport(dateFilter: string, from: number | null, to: nu
   };
 }
 
-function generateCouponsReport(dateFilter: string, from: number | null, to: number | null) {
-  const couponUsage = (db as any).$client
+async function generateCouponsReport(dateFilter: string, from: number | null, to: number | null) {
+  const couponUsage = await (db as any).$client
     .prepare(
       `SELECT
          c.id as coupon_id,

@@ -6,12 +6,12 @@ import crypto from 'crypto';
 // GET /api/account/addresses — List user addresses
 export async function GET(request: NextRequest) {
   try {
-    const authUser = getAuthUser(request);
+    const authUser = await getAuthUser(request);
     if (!authUser) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const addresses = (db as any).$client
+    const addresses = await (db as any).$client
       .prepare('SELECT * FROM addresses WHERE user_id = ? ORDER BY is_default DESC, created_at DESC')
       .all(authUser.id);
 
@@ -24,12 +24,12 @@ export async function GET(request: NextRequest) {
 // POST /api/account/addresses — Create address
 export async function POST(request: NextRequest) {
   try {
-    const authUser = getAuthUser(request);
+    const authUser = await getAuthUser(request);
     if (!authUser) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const body = await request.json();
+    const body: any = await request.json();
     const {
       label,
       full_name,
@@ -52,12 +52,12 @@ export async function POST(request: NextRequest) {
 
     // If this is the default address, unset others
     if (is_default) {
-      (db as any).$client
+      await (db as any).$client
         .prepare('UPDATE addresses SET is_default = 0 WHERE user_id = ?')
         .run(authUser.id);
     }
 
-    (db as any).$client
+    await (db as any).$client
       .prepare(
         `INSERT INTO addresses (id, user_id, label, full_name, phone, governorate, city, address_line1, address_line2, building_info, delivery_instructions, is_default, created_at)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
@@ -78,7 +78,7 @@ export async function POST(request: NextRequest) {
         now
       );
 
-    const address = (db as any).$client
+    const address = await (db as any).$client
       .prepare('SELECT * FROM addresses WHERE id = ?')
       .get(id);
 

@@ -104,7 +104,7 @@ export default function PaymentsPage() {
     try {
       const res = await fetch('/api/admin/settings');
       if (res.ok) {
-        const data = await res.json();
+        const data: any = await res.json();
         const settings = data.settings || {};
 
         setMethods(prev => prev.map(method => {

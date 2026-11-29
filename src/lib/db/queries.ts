@@ -1,6 +1,5 @@
 import { db } from '@/lib/db';
-import { products, productImages, productVariants, categories, cmsSections } from '@/lib/db/schema';
-import { eq, desc, and, sql, asc } from 'drizzle-orm';
+import { sql, type SQL } from 'drizzle-orm';
 
 export interface ProductListItem {
   id: string;
@@ -27,7 +26,7 @@ export interface ProductListItem {
   outOfStock: boolean;
 }
 
-export function getPublishedProducts(options?: {
+export async function getPublishedProducts(options?: {
   limit?: number;
   offset?: number;
   categorySlug?: string;
@@ -39,59 +38,58 @@ export function getPublishedProducts(options?: {
   maxPrice?: number;
   sizes?: string[];
   colors?: string[];
-}): ProductListItem[] {
+}): Promise<ProductListItem[]> {
   const limit = options?.limit || 20;
   const offset = options?.offset || 0;
   const sort = options?.sort || 'newest';
 
-  let orderBy = 'p.created_at DESC';
-  if (sort === 'price_asc') orderBy = 'p.price ASC';
-  else if (sort === 'price_desc') orderBy = 'p.price DESC';
-  else if (sort === 'name_asc') orderBy = 'p.name_en ASC';
+  let orderBy = sql`p.created_at DESC`;
+  if (sort === 'price_asc') orderBy = sql`p.price ASC`;
+  else if (sort === 'price_desc') orderBy = sql`p.price DESC`;
+  else if (sort === 'name_asc') orderBy = sql`p.name_en ASC`;
 
-  let where = "p.status = 'published'";
-  const params: any[] = [];
+  const conditions: SQL[] = [sql`p.status = 'published'`];
 
   if (options?.categorySlug) {
-    where += " AND c.slug = ?";
-    params.push(options.categorySlug);
+    conditions.push(sql`c.slug = ${options.categorySlug}`);
   }
   if (options?.featured) {
-    where += " AND p.is_featured = 1";
+    conditions.push(sql`p.is_featured = 1`);
   }
   if (options?.bestseller) {
-    where += " AND p.is_bestseller = 1";
+    conditions.push(sql`p.is_bestseller = 1`);
   }
   if (options?.search) {
-    where += " AND (p.name_en LIKE ? OR p.name_ar LIKE ? OR p.sku LIKE ?)";
     const q = `%${options.search}%`;
-    params.push(q, q, q);
+    conditions.push(sql`(p.name_en LIKE ${q} OR p.name_ar LIKE ${q} OR p.sku LIKE ${q})`);
   }
   if (options?.minPrice) {
-    where += " AND COALESCE(p.sale_price, p.price) >= ?";
-    params.push(options.minPrice);
+    conditions.push(sql`COALESCE(p.sale_price, p.price) >= ${options.minPrice}`);
   }
   if (options?.maxPrice) {
-    where += " AND COALESCE(p.sale_price, p.price) <= ?";
-    params.push(options.maxPrice);
+    conditions.push(sql`COALESCE(p.sale_price, p.price) <= ${options.maxPrice}`);
   }
 
-  const query = `
-    SELECT 
-      p.id, p.slug, p.name_ar as nameAr, p.name_en as nameEn, 
+  const where = sql.join(conditions, sql` AND `);
+
+  const query = sql`
+    SELECT
+      p.id, p.slug, p.name_ar as nameAr, p.name_en as nameEn,
       p.price, p.sale_price as salePrice, p.status,
       p.is_featured as isFeatured, p.is_bestseller as isBestseller,
       p.category_id as categoryId, p.created_at as createdAt,
-      pi.url as imageUrl, pi.alt_text_en as imageAlt,
-      pv.id as firstVariantId, pv.size as firstVariantSize,
-      pv.color_name_en as firstVariantColor, pv.color_name_ar as firstVariantColorAr,
-      pv.color_hex as firstVariantColorHex, pv.sku as firstVariantSku,
-      COALESCE(pv.quantity_on_hand - pv.quantity_reserved, 0) as firstVariantStock,
-      CASE WHEN COALESCE(total_stock.total_available, 0) <= 5 AND COALESCE(total_stock.total_available, 0) > 0 THEN 1 ELSE 0 END as lowStock,
+      (SELECT url FROM product_images WHERE product_id = p.id ORDER BY is_primary DESC, display_order ASC LIMIT 1) as imageUrl,
+      (SELECT alt_text_en FROM product_images WHERE product_id = p.id ORDER BY is_primary DESC, display_order ASC LIMIT 1) as imageAlt,
+      (SELECT id FROM product_variants WHERE product_id = p.id AND is_active = 1 ORDER BY size ASC LIMIT 1) as firstVariantId,
+      (SELECT size FROM product_variants WHERE product_id = p.id AND is_active = 1 ORDER BY size ASC LIMIT 1) as firstVariantSize,
+      (SELECT color_name_en FROM product_variants WHERE product_id = p.id AND is_active = 1 ORDER BY size ASC LIMIT 1) as firstVariantColor,
+      (SELECT color_name_ar FROM product_variants WHERE product_id = p.id AND is_active = 1 ORDER BY size ASC LIMIT 1) as firstVariantColorAr,
+      (SELECT color_hex FROM product_variants WHERE product_id = p.id AND is_active = 1 ORDER BY size ASC LIMIT 1) as firstVariantColorHex,
+      (SELECT sku FROM product_variants WHERE product_id = p.id AND is_active = 1 ORDER BY size ASC LIMIT 1) as firstVariantSku,
+      COALESCE(total_stock.total_available, 0) as firstVariantStock,
+      CASE WHEN COALESCE(total_stock.total_available, 0) > 0 AND COALESCE(total_stock.total_available, 0) <= 5 THEN 1 ELSE 0 END as lowStock,
       CASE WHEN COALESCE(total_stock.total_available, 0) <= 0 THEN 1 ELSE 0 END as outOfStock
     FROM products p
-    LEFT JOIN product_images pi ON pi.product_id = p.id AND pi.is_primary = 1
-    LEFT JOIN product_variants pv ON pv.product_id = p.id AND pv.is_active = 1
     LEFT JOIN categories c ON c.id = p.category_id
     LEFT JOIN (
       SELECT product_id, SUM(quantity_on_hand - quantity_reserved) as total_available
@@ -101,13 +99,11 @@ export function getPublishedProducts(options?: {
     WHERE ${where}
     GROUP BY p.id
     ORDER BY ${orderBy}
-    LIMIT ? OFFSET ?
+    LIMIT ${limit} OFFSET ${offset}
   `;
-  params.push(limit, offset);
 
   try {
-    const stmt = (db as any).$client.prepare(query);
-    const rows = stmt.all(...params);
+    const rows = await db.all<any>(query);
     return rows.map((r: any) => ({
       ...r,
       lowStock: !!r.lowStock,
@@ -119,39 +115,38 @@ export function getPublishedProducts(options?: {
   }
 }
 
-export function getProductCount(options?: { categorySlug?: string; search?: string }): number {
-  let where = "status = 'published'";
-  const params: any[] = [];
+export async function getProductCount(options?: { categorySlug?: string; search?: string }): Promise<number> {
+  const conditions: SQL[] = [sql`status = 'published'`];
   if (options?.search) {
-    where += " AND (name_en LIKE ? OR name_ar LIKE ?)";
     const q = `%${options.search}%`;
-    params.push(q, q);
+    conditions.push(sql`(name_en LIKE ${q} OR name_ar LIKE ${q})`);
   }
+  const where = sql.join(conditions, sql` AND `);
   try {
-    const stmt = (db as any).$client.prepare(`SELECT COUNT(DISTINCT id) as count FROM products WHERE ${where}`);
-    return stmt.get(...params)?.count || 0;
+    const row = await db.get<{ count: number }>(sql`SELECT COUNT(DISTINCT id) as count FROM products WHERE ${where}`);
+    return row?.count || 0;
   } catch {
     return 0;
   }
 }
 
-export function getProductBySlug(slug: string) {
+export async function getProductBySlug(slug: string) {
   try {
-    const product = (db as any).$client.prepare(`
+    const product = await db.get<any>(sql`
       SELECT p.*, c.name_ar as category_name_ar, c.name_en as category_name_en, c.slug as category_slug
-      FROM products p 
+      FROM products p
       LEFT JOIN categories c ON c.id = p.category_id
-      WHERE p.slug = ? AND p.status = 'published'
-    `).get(slug);
+      WHERE p.slug = ${slug} AND p.status = 'published'
+    `);
     if (!product) return null;
 
-    const images = (db as any).$client.prepare(
-      `SELECT * FROM product_images WHERE product_id = ? ORDER BY display_order ASC`
-    ).all(product.id);
+    const images = await db.all<any>(
+      sql`SELECT * FROM product_images WHERE product_id = ${product.id} ORDER BY display_order ASC`
+    );
 
-    const variants = (db as any).$client.prepare(
-      `SELECT *, (quantity_on_hand - quantity_reserved) as available FROM product_variants WHERE product_id = ? AND is_active = 1 ORDER BY size ASC, color_name_en ASC`
-    ).all(product.id);
+    const variants = await db.all<any>(
+      sql`SELECT *, (quantity_on_hand - quantity_reserved) as available FROM product_variants WHERE product_id = ${product.id} AND is_active = 1 ORDER BY size ASC, color_name_en ASC`
+    );
 
     return { ...product, images, variants };
   } catch (e) {
@@ -160,31 +155,31 @@ export function getProductBySlug(slug: string) {
   }
 }
 
-export function getCategories() {
+export async function getCategories() {
   try {
-    return (db as any).$client.prepare(
-      `SELECT * FROM categories WHERE is_visible = 1 ORDER BY display_order ASC`
-    ).all();
+    return await db.all<any>(
+      sql`SELECT * FROM categories WHERE is_visible = 1 ORDER BY display_order ASC`
+    );
   } catch {
     return [];
   }
 }
 
-export function getCmsSections(page: string = 'homepage') {
+export async function getCmsSections(page: string = 'homepage') {
   try {
-    return (db as any).$client.prepare(
-      `SELECT * FROM cms_sections WHERE page = ? AND is_visible = 1 ORDER BY display_order ASC`
-    ).all(page);
+    return await db.all<any>(
+      sql`SELECT * FROM cms_sections WHERE page = ${page} AND is_visible = 1 ORDER BY display_order ASC`
+    );
   } catch {
     return [];
   }
 }
 
-export function getCmsPage(slug: string) {
+export async function getCmsPage(slug: string) {
   try {
-    return (db as any).$client.prepare(
-      `SELECT * FROM cms_pages WHERE slug = ? AND is_published = 1`
-    ).get(slug);
+    return await db.get<any>(
+      sql`SELECT * FROM cms_pages WHERE slug = ${slug} AND is_published = 1`
+    );
   } catch {
     return null;
   }

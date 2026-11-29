@@ -19,8 +19,8 @@ export async function GET(request: NextRequest) {
     maxPrice: searchParams.get('maxPrice') ? parseInt(searchParams.get('maxPrice')!) : undefined,
   };
 
-  const products = getPublishedProducts(options);
-  const total = getProductCount({ categorySlug: options.categorySlug, search: options.search });
+  const products = await getPublishedProducts(options);
+  const total = await getProductCount({ categorySlug: options.categorySlug, search: options.search });
 
   return NextResponse.json({
     products,

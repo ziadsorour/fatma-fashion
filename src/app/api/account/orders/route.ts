@@ -5,7 +5,7 @@ import { getAuthUser } from '@/lib/auth/middleware';
 // GET /api/account/orders — List orders for current user (paginated)
 export async function GET(request: NextRequest) {
   try {
-    const authUser = getAuthUser(request);
+    const authUser = await getAuthUser(request);
     if (!authUser) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
@@ -15,11 +15,11 @@ export async function GET(request: NextRequest) {
     const limit = Math.min(50, Math.max(1, parseInt(searchParams.get('limit') || '10')));
     const offset = (page - 1) * limit;
 
-    const total = (db as any).$client
+    const total = await (db as any).$client
       .prepare('SELECT COUNT(*) as count FROM orders WHERE user_id = ?')
       .get(authUser.id);
 
-    const orders = (db as any).$client
+    const orders = await (db as any).$client
       .prepare(
         `SELECT id, order_number, status, payment_status, payment_method, subtotal, discount_amount, shipping_fee, tax_amount, total, created_at, updated_at
          FROM orders

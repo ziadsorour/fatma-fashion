@@ -29,7 +29,7 @@ export function OrderDetailClient({ order, items, history }: { order: any; items
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status: newStatus }),
       });
-      const data = await res.json();
+      const data: any = await res.json();
       if (data.success) {
         setStatus(newStatus);
         toast({ title: `Order updated to ${newStatus}`, variant: 'success' });

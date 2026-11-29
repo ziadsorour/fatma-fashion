@@ -11,9 +11,9 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   let relatedProducts: any[] = [];
 
   try {
-    product = getProductBySlug(slug);
+    product = await getProductBySlug(slug);
     if (product?.category_id) {
-      relatedProducts = getPublishedProducts({ limit: 4, categorySlug: product.category_slug });
+      relatedProducts = await getPublishedProducts({ limit: 4, categorySlug: product.category_slug });
       relatedProducts = relatedProducts.filter(p => p.id !== product.id).slice(0, 4);
     }
   } catch (e) {

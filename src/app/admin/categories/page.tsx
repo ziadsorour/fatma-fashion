@@ -19,11 +19,11 @@ export default function AdminCategoriesPage() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ ...form, id: editing?.id }),
     });
-    const data = await res.json();
+    const data: any = await res.json();
     if (data.success) {
       toast({ title: editing ? 'Category updated' : 'Category created', variant: 'success' });
       setForm({ nameEn: '', nameAr: '', slug: '' }); setEditing(null);
-      const r = await fetch('/api/categories'); const d = await r.json(); setCategories(d.categories || []);
+      const r = await fetch('/api/categories'); const d: any = await r.json(); setCategories(d.categories || []);
     } else toast({ title: data.error || 'Error', variant: 'error' });
   };
 

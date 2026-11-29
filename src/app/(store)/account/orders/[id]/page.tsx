@@ -26,7 +26,7 @@ export default function OrderDetailPage() {
   async function loadOrder() {
     try {
       const res = await fetch(`/api/account/orders/${params.id}`);
-      if (res.ok) { const data = await res.json(); setOrder(data.order); }
+      if (res.ok) { const data: any = await res.json(); setOrder(data.order); }
     } catch (e) { console.error(e); }
     finally { setLoading(false); }
   }

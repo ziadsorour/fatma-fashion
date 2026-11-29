@@ -6,9 +6,9 @@ import crypto from 'crypto';
 // GET /api/admin/shipping — List all shipping zones
 export async function GET(request: NextRequest) {
   try {
-    requireAdmin(request);
+    await requireAdmin(request);
 
-    const zones = (db as any).$client
+    const zones = await (db as any).$client
       .prepare('SELECT * FROM shipping_zones ORDER BY created_at DESC')
       .all();
 
@@ -24,9 +24,9 @@ export async function GET(request: NextRequest) {
 // POST /api/admin/shipping — Create shipping zone
 export async function POST(request: NextRequest) {
   try {
-    requireAdmin(request);
+    await requireAdmin(request);
 
-    const body = await request.json();
+    const body: any = await request.json();
     const {
       name_ar,
       name_en,
@@ -45,7 +45,7 @@ export async function POST(request: NextRequest) {
     const id = crypto.randomUUID();
     const now = Math.floor(Date.now() / 1000);
 
-    (db as any).$client
+    await (db as any).$client
       .prepare(
         `INSERT INTO shipping_zones (id, name_ar, name_en, governorates, shipping_fee, free_shipping_threshold, estimated_days_min, estimated_days_max, is_active, created_at)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
@@ -63,7 +63,7 @@ export async function POST(request: NextRequest) {
         now
       );
 
-    const zone = (db as any).$client
+    const zone = await (db as any).$client
       .prepare('SELECT * FROM shipping_zones WHERE id = ?')
       .get(id);
 

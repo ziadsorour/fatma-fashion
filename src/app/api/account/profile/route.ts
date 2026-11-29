@@ -5,12 +5,12 @@ import { getAuthUser } from '@/lib/auth/middleware';
 // GET /api/account/profile — Get current user profile
 export async function GET(request: NextRequest) {
   try {
-    const authUser = getAuthUser(request);
+    const authUser = await getAuthUser(request);
     if (!authUser) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const user = (db as any).$client
+    const user = await (db as any).$client
       .prepare(
         'SELECT id, email, name, phone, role, email_verified, created_at, updated_at FROM users WHERE id = ?'
       )
@@ -29,12 +29,12 @@ export async function GET(request: NextRequest) {
 // PUT /api/account/profile — Update profile (name, phone)
 export async function PUT(request: NextRequest) {
   try {
-    const authUser = getAuthUser(request);
+    const authUser = await getAuthUser(request);
     if (!authUser) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const body = await request.json();
+    const body: any = await request.json();
     const { name, phone } = body;
 
     if (!name && !phone) {
@@ -43,7 +43,7 @@ export async function PUT(request: NextRequest) {
 
     const now = Math.floor(Date.now() / 1000);
 
-    (db as any).$client
+    await (db as any).$client
       .prepare(
         `UPDATE users
          SET name = COALESCE(?, name),
@@ -53,7 +53,7 @@ export async function PUT(request: NextRequest) {
       )
       .run(name ?? null, phone ?? null, now, authUser.id);
 
-    const user = (db as any).$client
+    const user = await (db as any).$client
       .prepare(
         'SELECT id, email, name, phone, role, email_verified, created_at, updated_at FROM users WHERE id = ?'
       )

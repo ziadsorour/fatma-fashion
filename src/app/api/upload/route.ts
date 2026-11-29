@@ -10,7 +10,7 @@ const MAX_SIZE = 5 * 1024 * 1024; // 5MB
 // POST /api/upload — Handle multipart file upload
 export async function POST(request: NextRequest) {
   try {
-    requireAdmin(request);
+    await requireAdmin(request);
 
     const formData = await request.formData();
     const file = formData.get('file') as File | null;

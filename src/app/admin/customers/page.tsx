@@ -4,11 +4,11 @@ import { formatPrice } from '@/lib/utils';
 
 export const dynamic = 'force-dynamic';
 
-export default function AdminCustomersPage() {
+export default async function AdminCustomersPage() {
   let customers: any[] = [];
   try {
     const sqlite = (db as any).$client;
-    customers = sqlite.prepare(`
+    customers = await sqlite.prepare(`
       SELECT u.id, u.name, u.email, u.phone, u.created_at, cp.lifetime_spent, cp.order_count
       FROM users u LEFT JOIN customer_profiles cp ON cp.user_id = u.id
       WHERE u.role = 'customer' ORDER BY u.created_at DESC LIMIT 100

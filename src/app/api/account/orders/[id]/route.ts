@@ -9,14 +9,14 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const authUser = getAuthUser(request);
+    const authUser = await getAuthUser(request);
     if (!authUser) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
     const { id } = await params;
 
-    const order = (db as any).$client
+    const order = await (db as any).$client
       .prepare('SELECT * FROM orders WHERE id = ? AND user_id = ?')
       .get(id, authUser.id);
 
@@ -24,11 +24,11 @@ export async function GET(
       return NextResponse.json({ error: 'Order not found' }, { status: 404 });
     }
 
-    const items = (db as any).$client
+    const items = await (db as any).$client
       .prepare('SELECT * FROM order_items WHERE order_id = ?')
       .all(id);
 
-    const statusHistory = (db as any).$client
+    const statusHistory = await (db as any).$client
       .prepare('SELECT * FROM order_status_history WHERE order_id = ? ORDER BY created_at ASC')
       .all(id);
 
@@ -44,14 +44,14 @@ export async function PATCH(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const authUser = getAuthUser(request);
+    const authUser = await getAuthUser(request);
     if (!authUser) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
     const { id } = await params;
 
-    const order = (db as any).$client
+    const order = await (db as any).$client
       .prepare('SELECT * FROM orders WHERE id = ? AND user_id = ?')
       .get(id, authUser.id);
 
@@ -59,7 +59,7 @@ export async function PATCH(
       return NextResponse.json({ error: 'Order not found' }, { status: 404 });
     }
 
-    const body = await request.json();
+    const body: any = await request.json();
     const { action, reason } = body;
 
     if (!action || !['cancel', 'request_return'].includes(action)) {
@@ -78,14 +78,14 @@ export async function PATCH(
         );
       }
 
-      (db as any).$client
+      await (db as any).$client
         .prepare(
           `UPDATE orders SET status = 'cancelled', cancellation_reason = ?, updated_at = ? WHERE id = ?`
         )
         .run(reason || null, now, id);
 
       // Record status history
-      (db as any).$client
+      await (db as any).$client
         .prepare(
           `INSERT INTO order_status_history (id, order_id, old_status, new_status, changed_by, reason, created_at)
            VALUES (?, ?, ?, 'cancelled', ?, ?, ?)`
@@ -101,14 +101,14 @@ export async function PATCH(
         );
       }
 
-      (db as any).$client
+      await (db as any).$client
         .prepare(
           `UPDATE orders SET status = 'return_requested', updated_at = ? WHERE id = ?`
         )
         .run(now, id);
 
       // Record status history
-      (db as any).$client
+      await (db as any).$client
         .prepare(
           `INSERT INTO order_status_history (id, order_id, old_status, new_status, changed_by, reason, created_at)
            VALUES (?, ?, 'delivered', 'return_requested', ?, ?, ?)`
@@ -116,7 +116,7 @@ export async function PATCH(
         .run(crypto.randomUUID(), id, authUser.id, reason || 'Customer requested return', now);
     }
 
-    const updatedOrder = (db as any).$client
+    const updatedOrder = await (db as any).$client
       .prepare('SELECT * FROM orders WHERE id = ?')
       .get(id);
 

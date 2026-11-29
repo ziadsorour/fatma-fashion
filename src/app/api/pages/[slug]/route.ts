@@ -6,7 +6,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     const { slug } = await params;
     const client = (db as any).$client;
 
-    const page = client.prepare(
+    const page = await client.prepare(
       'SELECT * FROM cms_pages WHERE slug = ? AND is_published = 1'
     ).get(slug);
 

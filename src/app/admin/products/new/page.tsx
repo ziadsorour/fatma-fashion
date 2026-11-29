@@ -32,7 +32,7 @@ export default function NewProductPage() {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...form, price: Math.round(parseFloat(form.price) * 100), salePrice: form.salePrice ? Math.round(parseFloat(form.salePrice) * 100) : null, variants }),
       });
-      const data = await res.json();
+      const data: any = await res.json();
       if (data.success) { toast({ title: 'Product created!', variant: 'success' }); router.push('/admin/products'); }
       else toast({ title: data.error || 'Error creating product', variant: 'error' });
     } catch { toast({ title: 'Error', variant: 'error' }); }

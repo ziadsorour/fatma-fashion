@@ -8,10 +8,10 @@ export async function PUT(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    requireAdmin(request);
+    await requireAdmin(request);
     const { id } = await params;
 
-    const existing = (db as any).$client
+    const existing = await (db as any).$client
       .prepare("SELECT * FROM users WHERE id = ? AND role != 'customer'")
       .get(id);
 
@@ -19,7 +19,7 @@ export async function PUT(
       return NextResponse.json({ error: 'Staff user not found' }, { status: 404 });
     }
 
-    const body = await request.json();
+    const body: any = await request.json();
     const { name, email, role, phone } = body;
 
     const validRoles = ['admin', 'manager', 'fulfillment', 'product_manager', 'support', 'analyst'];
@@ -29,7 +29,7 @@ export async function PUT(
 
     // Check email uniqueness if changing
     if (email && email !== existing.email) {
-      const emailExists = (db as any).$client
+      const emailExists = await (db as any).$client
         .prepare('SELECT id FROM users WHERE email = ? AND id != ?')
         .get(email, id);
       if (emailExists) {
@@ -39,7 +39,7 @@ export async function PUT(
 
     const now = Math.floor(Date.now() / 1000);
 
-    (db as any).$client
+    await (db as any).$client
       .prepare(
         `UPDATE users
          SET name = COALESCE(?, name),
@@ -58,7 +58,7 @@ export async function PUT(
         id
       );
 
-    const user = (db as any).$client
+    const user = await (db as any).$client
       .prepare('SELECT id, email, name, phone, role, email_verified, created_at, updated_at FROM users WHERE id = ?')
       .get(id);
 
@@ -77,10 +77,10 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    requireAdmin(request);
+    await requireAdmin(request);
     const { id } = await params;
 
-    const existing = (db as any).$client
+    const existing = await (db as any).$client
       .prepare("SELECT * FROM users WHERE id = ? AND role != 'customer'")
       .get(id);
 
@@ -90,7 +90,7 @@ export async function DELETE(
 
     // Don't allow deleting the last admin
     if (existing.role === 'admin') {
-      const adminCount = (db as any).$client
+      const adminCount = await (db as any).$client
         .prepare("SELECT COUNT(*) as count FROM users WHERE role = 'admin'")
         .get();
 
@@ -101,7 +101,7 @@ export async function DELETE(
 
     // Deactivate by changing role to 'customer' (soft-disable)
     const now = Math.floor(Date.now() / 1000);
-    (db as any).$client
+    await (db as any).$client
       .prepare(
         `UPDATE users SET role = 'customer', updated_at = ? WHERE id = ?`
       )

@@ -8,7 +8,7 @@ export async function GET(request: NextRequest) {
 
   try {
     const sqlite = (db as any).$client;
-    const order = sqlite.prepare(
+    const order = await sqlite.prepare(
       'SELECT order_number, status, payment_status, payment_method, total, shipping_fee, discount_amount, tracking_number, estimated_delivery, created_at FROM orders WHERE order_number = ? AND customer_phone = ?'
     ).get(number, phone);
 

@@ -75,7 +75,7 @@ export default function AdminSettingsPage() {
   const fetchSettings = useCallback(async () => {
     try {
       const res = await fetch("/api/admin/settings");
-      const data = await res.json();
+      const data: any = await res.json();
       const map: SettingsMap = {};
       (data.settings || []).forEach((s: SettingRecord) => {
         map[s.key] = s.value;
@@ -106,7 +106,7 @@ export default function AdminSettingsPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ settings: pairs }),
       });
-      const data = await res.json();
+      const data: any = await res.json();
       if (data.success) {
         toast({ title: "Settings saved", variant: "success" });
       } else {

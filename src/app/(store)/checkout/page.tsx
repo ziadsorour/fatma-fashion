@@ -68,7 +68,7 @@ export default function CheckoutPage() {
           notes: form.notes,
         }),
       });
-      const data = await res.json();
+      const data: any = await res.json();
       if (data.success) {
         setOrderComplete(data.order);
         clearCart();

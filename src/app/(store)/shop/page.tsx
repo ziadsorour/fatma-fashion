@@ -14,7 +14,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
   let categories: any[] = [];
 
   try {
-    products = getPublishedProducts({
+    products = await getPublishedProducts({
       limit,
       offset,
       categorySlug: params.category,
@@ -23,8 +23,8 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
       featured: params.collection === 'featured',
       bestseller: params.collection === 'best-sellers',
     });
-    total = getProductCount({ categorySlug: params.category, search: params.q });
-    categories = getCategories();
+    total = await getProductCount({ categorySlug: params.category, search: params.q });
+    categories = await getCategories();
   } catch (e) {
     console.log('Database not initialized');
   }

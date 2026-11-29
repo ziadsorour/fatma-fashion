@@ -58,3 +58,9 @@ next-env.d.ts
 
 # OS
 Thumbs.db
+
+.open-next
+.wrangler
+.dev.vars
+.env*.local
+worker-configuration.d.ts

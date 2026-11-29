@@ -8,7 +8,7 @@ export async function PUT(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const authUser = getAuthUser(request);
+    const authUser = await getAuthUser(request);
     if (!authUser) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
@@ -16,7 +16,7 @@ export async function PUT(
     const { id } = await params;
 
     // Verify ownership
-    const existing = (db as any).$client
+    const existing = await (db as any).$client
       .prepare('SELECT * FROM addresses WHERE id = ? AND user_id = ?')
       .get(id, authUser.id);
 
@@ -24,7 +24,7 @@ export async function PUT(
       return NextResponse.json({ error: 'Address not found' }, { status: 404 });
     }
 
-    const body = await request.json();
+    const body: any = await request.json();
     const {
       label,
       full_name,
@@ -40,12 +40,12 @@ export async function PUT(
 
     // If setting as default, unset others
     if (is_default) {
-      (db as any).$client
+      await (db as any).$client
         .prepare('UPDATE addresses SET is_default = 0 WHERE user_id = ?')
         .run(authUser.id);
     }
 
-    (db as any).$client
+    await (db as any).$client
       .prepare(
         `UPDATE addresses
          SET label = ?,
@@ -74,7 +74,7 @@ export async function PUT(
         id
       );
 
-    const address = (db as any).$client
+    const address = await (db as any).$client
       .prepare('SELECT * FROM addresses WHERE id = ?')
       .get(id);
 
@@ -90,7 +90,7 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const authUser = getAuthUser(request);
+    const authUser = await getAuthUser(request);
     if (!authUser) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
@@ -98,7 +98,7 @@ export async function DELETE(
     const { id } = await params;
 
     // Verify ownership
-    const existing = (db as any).$client
+    const existing = await (db as any).$client
       .prepare('SELECT * FROM addresses WHERE id = ? AND user_id = ?')
       .get(id, authUser.id);
 
@@ -106,7 +106,7 @@ export async function DELETE(
       return NextResponse.json({ error: 'Address not found' }, { status: 404 });
     }
 
-    (db as any).$client
+    await (db as any).$client
       .prepare('DELETE FROM addresses WHERE id = ?')
       .run(id);
 

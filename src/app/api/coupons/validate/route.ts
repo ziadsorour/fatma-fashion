@@ -8,7 +8,7 @@ export async function POST(request: NextRequest) {
 
     const sqlite = (db as any).$client;
     const now = Date.now();
-    const coupon = sqlite.prepare(
+    const coupon = await sqlite.prepare(
       "SELECT * FROM coupons WHERE code = ? AND is_active = 1"
     ).get(code.toUpperCase());
 

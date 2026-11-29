@@ -8,10 +8,10 @@ export async function PUT(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    requireAdmin(request);
+    await requireAdmin(request);
     const { id } = await params;
 
-    const existing = (db as any).$client
+    const existing = await (db as any).$client
       .prepare('SELECT * FROM cms_sections WHERE id = ?')
       .get(id);
 
@@ -19,7 +19,7 @@ export async function PUT(
       return NextResponse.json({ error: 'Section not found' }, { status: 404 });
     }
 
-    const body = await request.json();
+    const body: any = await request.json();
     const {
       page,
       section_type,
@@ -36,7 +36,7 @@ export async function PUT(
 
     const now = Math.floor(Date.now() / 1000);
 
-    (db as any).$client
+    await (db as any).$client
       .prepare(
         `UPDATE cms_sections
          SET page = COALESCE(?, page),
@@ -69,7 +69,7 @@ export async function PUT(
         id
       );
 
-    const section = (db as any).$client
+    const section = await (db as any).$client
       .prepare('SELECT * FROM cms_sections WHERE id = ?')
       .get(id);
 
@@ -88,10 +88,10 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    requireAdmin(request);
+    await requireAdmin(request);
     const { id } = await params;
 
-    const existing = (db as any).$client
+    const existing = await (db as any).$client
       .prepare('SELECT * FROM cms_sections WHERE id = ?')
       .get(id);
 
@@ -99,7 +99,7 @@ export async function DELETE(
       return NextResponse.json({ error: 'Section not found' }, { status: 404 });
     }
 
-    (db as any).$client
+    await (db as any).$client
       .prepare('DELETE FROM cms_sections WHERE id = ?')
       .run(id);
 

@@ -52,8 +52,8 @@ export default function EditProductPage() {
         ]);
 
         if (!prodRes.ok) throw new Error('Product not found');
-        const prodData = await prodRes.json();
-        const catData = await catRes.json();
+        const prodData: any = await prodRes.json();
+        const catData: any = await catRes.json();
 
         const p = prodData.product;
         setForm({
@@ -136,12 +136,12 @@ export default function EditProductPage() {
         });
 
         if (!res.ok) {
-          const errData = await res.json();
+          const errData: any = await res.json();
           toast({ title: errData.error || 'Upload failed', variant: 'error' });
           continue;
         }
 
-        const data = await res.json();
+        const data: any = await res.json();
         setImages(prev => [...prev, { url: data.url }]);
         toast({ title: 'Image uploaded', variant: 'success' });
       } catch {
@@ -175,7 +175,7 @@ export default function EditProductPage() {
         }),
       });
 
-      const data = await res.json();
+      const data: any = await res.json();
       if (data.success) {
         toast({ title: 'Product updated successfully!', variant: 'success' });
         router.refresh();

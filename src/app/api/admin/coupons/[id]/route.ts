@@ -8,10 +8,10 @@ export async function PUT(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    requireAdmin(request);
+    await requireAdmin(request);
     const { id } = await params;
 
-    const existing = (db as any).$client
+    const existing = await (db as any).$client
       .prepare('SELECT * FROM coupons WHERE id = ?')
       .get(id);
 
@@ -19,7 +19,7 @@ export async function PUT(
       return NextResponse.json({ error: 'Coupon not found' }, { status: 404 });
     }
 
-    const body = await request.json();
+    const body: any = await request.json();
     const {
       code,
       type,
@@ -38,7 +38,7 @@ export async function PUT(
 
     // Check code uniqueness if changing
     if (code && code.toUpperCase() !== existing.code) {
-      const codeExists = (db as any).$client
+      const codeExists = await (db as any).$client
         .prepare('SELECT id FROM coupons WHERE code = ? AND id != ?')
         .get(code.toUpperCase(), id);
       if (codeExists) {
@@ -48,7 +48,7 @@ export async function PUT(
 
     const now = Math.floor(Date.now() / 1000);
 
-    (db as any).$client
+    await (db as any).$client
       .prepare(
         `UPDATE coupons
          SET code = COALESCE(?, code),
@@ -89,7 +89,7 @@ export async function PUT(
         id
       );
 
-    const coupon = (db as any).$client
+    const coupon = await (db as any).$client
       .prepare('SELECT * FROM coupons WHERE id = ?')
       .get(id);
 
@@ -108,10 +108,10 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    requireAdmin(request);
+    await requireAdmin(request);
     const { id } = await params;
 
-    const existing = (db as any).$client
+    const existing = await (db as any).$client
       .prepare('SELECT * FROM coupons WHERE id = ?')
       .get(id);
 
@@ -119,7 +119,7 @@ export async function DELETE(
       return NextResponse.json({ error: 'Coupon not found' }, { status: 404 });
     }
 
-    (db as any).$client
+    await (db as any).$client
       .prepare('DELETE FROM coupons WHERE id = ?')
       .run(id);
 

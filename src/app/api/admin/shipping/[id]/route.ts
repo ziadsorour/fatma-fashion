@@ -5,7 +5,7 @@ import { generateId } from '@/lib/utils';
 export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
-    const body = await request.json();
+    const body: any = await request.json();
     const {
       name_ar, name_en, governorates, shipping_fee,
       free_shipping_threshold, estimated_days_min, estimated_days_max, is_active
@@ -14,7 +14,7 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
     const client = (db as any).$client;
     const govStr = typeof governorates === 'string' ? governorates : JSON.stringify(governorates || []);
 
-    client.prepare(`
+    await client.prepare(`
       UPDATE shipping_zones SET
         name_ar = ?, name_en = ?, governorates = ?, shipping_fee = ?,
         free_shipping_threshold = ?, estimated_days_min = ?, estimated_days_max = ?, is_active = ?
@@ -39,7 +39,7 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
   try {
     const { id } = await params;
     const client = (db as any).$client;
-    client.prepare('DELETE FROM shipping_zones WHERE id = ?').run(id);
+    await client.prepare('DELETE FROM shipping_zones WHERE id = ?').run(id);
     return NextResponse.json({ success: true });
   } catch (error: any) {
     console.error('Delete shipping zone error:', error);

@@ -18,7 +18,7 @@ export default function AdminCouponsPage() {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ ...form, value: Math.round(parseFloat(form.value) * (form.type === 'percentage' ? 1 : 100)), minOrderValue: form.minOrderValue ? Math.round(parseFloat(form.minOrderValue) * 100) : null, maxDiscount: form.maxDiscount ? Math.round(parseFloat(form.maxDiscount) * 100) : null, totalLimit: form.totalLimit ? parseInt(form.totalLimit) : null }),
     });
-    const data = await res.json();
+    const data: any = await res.json();
     if (data.success) { toast({ title: 'Coupon created!', variant: 'success' }); setShowForm(false); setForm({ code: '', type: 'percentage', value: '', minOrderValue: '', maxDiscount: '', totalLimit: '', isActive: true }); fetch('/api/admin/coupons').then(r => r.json()).then(d => setCoupons(d.coupons || [])); }
     else toast({ title: data.error || 'Error', variant: 'error' });
   };
