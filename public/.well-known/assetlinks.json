@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "app.fatma.fashion",
+        "sha256_cert_fingerprints": ["AF:0A:3F:52:99:89:85:B9:76:A0:B7:B7:E8:30:9B:67:69:5B:CC:0B:30:13:35:AB:A1:85:03:72:74:C7:55:B6"]
+      }
+    }]
