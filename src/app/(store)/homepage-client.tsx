@@ -98,7 +98,7 @@ export function HomepageClient({
           <div className="container mx-auto px-4 sm:px-6 md:px-12 relative z-10 w-full py-5 sm:py-8 md:py-16">
             <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
               {/* Main Typography Column */}
-              <div className="max-w-xs sm:max-w-md md:max-w-lg space-y-1.5 sm:space-y-2 md:space-y-4">
+              <div className="w-full max-w-xs sm:max-w-md md:max-w-lg space-y-1.5 sm:space-y-2 md:space-y-4">
                 <span className="inline-block text-[10px] sm:text-xs md:text-sm font-bold tracking-widest text-[#A66B72] uppercase">
                   {locale === "ar" ? "مجموعة جديدة" : "NEW COLLECTION"}
                 </span>
@@ -190,13 +190,11 @@ export function HomepageClient({
               <span className="text-[10px] sm:text-xs font-bold tracking-widest text-[#A66B72] uppercase block mb-0.5 sm:mb-1">
                 {locale === "ar" ? "مجموعة مميزة" : "FEATURED COLLECTION"}
               </span>
-              <h2 className="text-lg sm:text-2xl md:text-3xl lg:text-4xl font-bold text-charcoal flex items-center gap-1.5">
-                <span>
-                  {locale === "ar"
-                    ? "إطلالتك المفضلة القادمة"
-                    : "Your Next Favorite Look"}
-                </span>
-                <span className="font-script text-[#A66B72] text-2xl sm:text-3xl md:text-4xl">
+              <h2 className="text-lg sm:text-2xl md:text-3xl lg:text-4xl font-bold text-charcoal">
+                {locale === "ar"
+                  ? "إطلالتك المفضلة القادمة"
+                  : "Your Next Favorite Look"}
+                <span className="font-script text-[#A66B72] text-2xl sm:text-3xl md:text-4xl inline-block mx-1.5 align-middle">
                   ♡
                 </span>
               </h2>
