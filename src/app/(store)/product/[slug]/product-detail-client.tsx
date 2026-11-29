@@ -121,7 +121,7 @@ export function ProductDetailClient({ product, relatedProducts }: Props) {
       <div className="container mx-auto px-4 py-6 md:py-10">
         <div className="grid md:grid-cols-2 gap-8 lg:gap-12">
           {/* Image Gallery */}
-          <div className="space-y-3">
+          <div className="space-y-3 min-w-0">
             <div className="relative aspect-[3/4] rounded-xl overflow-hidden bg-beige/30">
               <Image
                 src={images[activeImage]?.url || '/images/fatma-logo.jpg'}
@@ -173,7 +173,7 @@ export function ProductDetailClient({ product, relatedProducts }: Props) {
           </div>
 
           {/* Product Info */}
-          <div>
+          <div className="min-w-0">
             <h1 className="text-2xl md:text-3xl font-bold text-charcoal mb-2">{name}</h1>
             <p className="text-xs text-charcoal/40 mb-4">{t('product.sku')}: {product.sku}</p>
 
@@ -270,21 +270,21 @@ export function ProductDetailClient({ product, relatedProducts }: Props) {
 
             {/* Action Buttons */}
             <div className="flex gap-3 mb-6">
-              <Button onClick={handleAddToCart} disabled={availableStock <= 0} className="flex-1 rounded-lg" size="lg">
+              <Button onClick={handleAddToCart} disabled={availableStock <= 0} className="flex-1 min-w-0 rounded-lg" size="lg">
                 <ShoppingBag className="h-5 w-5" /> {t('product.addToCart')}
               </Button>
               <Button
                 onClick={handleToggleWishlist}
                 variant="outline"
                 size="lg"
-                className="rounded-lg"
+                className="rounded-lg !px-3.5 shrink-0"
               >
                 <Heart className={cn("h-5 w-5", wishlisted && "fill-rose-blush text-rose-blush")} />
               </Button>
               <Button
                 variant="ghost"
                 size="lg"
-                className="rounded-lg"
+                className="rounded-lg !px-3.5 shrink-0"
                 onClick={() => navigator.share?.({ title: name, url: window.location.href }).catch(() => {})}
               >
                 <Share2 className="h-5 w-5" />

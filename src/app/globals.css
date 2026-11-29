@@ -109,10 +109,12 @@ h1, h2, h3, h4, h5, h6 {
   color: var(--color-charcoal);
 }
 
-/* Image defaults */
-img {
-  max-width: 100%;
-  height: auto;
+/* Image defaults (layered so Tailwind utilities can override) */
+@layer base {
+  img {
+    max-width: 100%;
+    height: auto;
+  }
 }
 
 /* Transition defaults */

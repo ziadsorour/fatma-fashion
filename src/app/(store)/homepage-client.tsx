@@ -185,12 +185,12 @@ export function HomepageClient({
       <section className="py-8 sm:py-10 md:py-16">
         <div className="container mx-auto px-4">
           {/* Header */}
-          <div className="flex items-end justify-between mb-5 sm:mb-8">
-            <div>
+          <div className="flex items-end justify-between gap-3 mb-5 sm:mb-8">
+            <div className="min-w-0">
               <span className="text-[10px] sm:text-xs font-bold tracking-widest text-[#A66B72] uppercase block mb-0.5 sm:mb-1">
                 {locale === "ar" ? "مجموعة مميزة" : "FEATURED COLLECTION"}
               </span>
-              <h2 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold text-charcoal flex items-center gap-1.5">
+              <h2 className="text-lg sm:text-2xl md:text-3xl lg:text-4xl font-bold text-charcoal flex items-center gap-1.5">
                 <span>
                   {locale === "ar"
                     ? "إطلالتك المفضلة القادمة"
@@ -203,7 +203,7 @@ export function HomepageClient({
             </div>
             <Link
               href="/shop?collection=featured"
-              className="text-[11px] sm:text-xs md:text-sm text-charcoal/70 hover:text-[#A66B72] font-semibold flex items-center gap-1 transition-colors"
+              className="shrink-0 whitespace-nowrap text-[11px] sm:text-xs md:text-sm text-charcoal/70 hover:text-[#A66B72] font-semibold flex items-center gap-1 transition-colors"
             >
               <span>{locale === "ar" ? "استكشفي الكل" : "Explore All"}</span>
               <Arrow className="w-3 h-3" />
