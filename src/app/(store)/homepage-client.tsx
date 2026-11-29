@@ -211,7 +211,7 @@ export function HomepageClient({
                       src={cat.image_url || "/images/mockup-assets/category-tops.jpg"}
                       alt={locale === "ar" ? cat.name_ar : cat.name_en}
                       fill
-                      className="object-cover group-hover:scale-110 transition-transform duration-500"
+                      className="object-cover object-top group-hover:scale-110 transition-transform duration-500"
                       sizes="(max-width: 640px) 70px, 120px"
                     />
                   </div>
@@ -263,7 +263,7 @@ export function HomepageClient({
                 src="/images/mockup-assets/featured-collection-card.jpg"
                 alt="FATMA Boutique Collection"
                 fill
-                className="object-cover group-hover:scale-105 transition-transform duration-700"
+                className="object-cover object-top group-hover:scale-105 transition-transform duration-700"
                 sizes="25vw"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-charcoal/70 via-charcoal/20 to-transparent" />
@@ -300,7 +300,7 @@ export function HomepageClient({
                         src={p.imageUrl}
                         alt={name}
                         fill
-                        className="object-cover group-hover:scale-105 transition-transform duration-500"
+                        className="object-cover object-top group-hover:scale-105 transition-transform duration-500"
                         sizes="(max-width: 640px) 50vw, 25vw"
                       />
 

@@ -127,7 +127,7 @@ export function ProductDetailClient({ product, relatedProducts }: Props) {
                 src={images[activeImage]?.url || '/images/fatma-logo.jpg'}
                 alt={images[activeImage]?.alt_text_en || name}
                 fill
-                className="object-cover"
+                className="object-cover object-top"
                 priority
                 sizes="(max-width: 768px) 100vw, 50vw"
               />
