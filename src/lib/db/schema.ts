@@ -17,6 +17,7 @@ import {
   index,
   uniqueIndex,
   primaryKey,
+  blob,
 } from 'drizzle-orm/sqlite-core';
 import { relations } from 'drizzle-orm';
 
@@ -1225,3 +1226,16 @@ export type StoreSetting = typeof storeSettings.$inferSelect;
 export type NewStoreSetting = typeof storeSettings.$inferInsert;
 export type RecentlyViewedEntry = typeof recentlyViewed.$inferSelect;
 export type NewRecentlyViewedEntry = typeof recentlyViewed.$inferInsert;
+
+// ═══════════════════════════════════════════════════════════════════════════
+// 29. UPLOADS (object storage in D1; R2 requires a card on file)
+// ═══════════════════════════════════════════════════════════════════════════
+export const uploads = sqliteTable('uploads', {
+  key: text('key').primaryKey(),
+  contentType: text('content_type').notNull(),
+  data: blob('data', { mode: 'buffer' }).notNull(),
+  createdAt: timestamp('created_at')
+    .notNull()
+    .$defaultFn(now),
+});
+export type Upload = typeof uploads.$inferSelect;

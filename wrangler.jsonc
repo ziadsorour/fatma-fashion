@@ -12,18 +12,12 @@
     {
       "binding": "DB",
       "database_name": "fatma-fashion-db",
-      "database_id": "REPLACE_D1_ID",
+      "database_id": "8f9d1759-59a3-4cc6-add2-cb7db323e027",
       "migrations_dir": "drizzle/migrations"
-    }
-  ],
-  "r2_buckets": [
-    {
-      "binding": "UPLOADS",
-      "bucket_name": "fatma-fashion-uploads"
     }
   ],
   "vars": {
     "NEXTJS_ENV": "production",
-    "STORE_URL": "https://fatma-fashion.pages.dev"
+    "STORE_URL": "https://fatma-fashion.sorourzezosorour.workers.dev"
   }
 }

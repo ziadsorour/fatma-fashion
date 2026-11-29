@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth/middleware';
-import { getCloudflareContext } from '@opennextjs/cloudflare';
+import { db } from '@/lib/db';
 
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
-const MAX_SIZE = 5 * 1024 * 1024; // 5MB
+const MAX_SIZE = 2 * 1024 * 1024; // 2MB (D1 row limit)
 
-// POST /api/upload — Handle multipart file upload (stored in R2)
+// POST /api/upload — Handle multipart file upload (stored in D1 uploads table)
 export async function POST(request: NextRequest) {
   try {
     await requireAdmin(request);
@@ -17,7 +17,6 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'No file provided' }, { status: 400 });
     }
 
-    // Validate file type
     if (!ALLOWED_TYPES.includes(file.type)) {
       return NextResponse.json(
         { error: `Invalid file type '${file.type}'. Allowed: jpg, png, webp, gif` },
@@ -25,23 +24,21 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Validate file size
     if (file.size > MAX_SIZE) {
       return NextResponse.json(
-        { error: `File too large. Maximum size is 5MB` },
+        { error: `File too large. Maximum size is 2MB` },
         { status: 400 }
       );
     }
 
-    // Generate unique filename
     const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
     const filename = `${crypto.randomUUID()}.${ext}`;
 
-    const { env } = getCloudflareContext();
-    const bucket = (env as unknown as { UPLOADS: R2Bucket }).UPLOADS;
-    await bucket.put(filename, await file.arrayBuffer(), {
-      httpMetadata: { contentType: file.type },
-    });
+    const buffer = new Uint8Array(await file.arrayBuffer());
+    await (db as any).$client
+      .prepare('INSERT INTO uploads (key, content_type, data) VALUES (?, ?, ?)')
+      .bind(filename, file.type, buffer)
+      .run();
 
     const url = `/api/uploads/${filename}`;
 

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Playfair_Display, Inter, Cairo, Caveat } from 'next/font/google';
+import { RegisterSW } from '@/components/pwa/register-sw';
 import { I18nProvider } from '@/i18n';
 import './globals.css';
 
@@ -48,6 +49,8 @@ export const metadata: Metadata = {
   authors: [{ name: 'FATMA' }],
   creator: 'FATMA',
   metadataBase: new URL(process.env.STORE_URL || 'http://localhost:3000'),
+  manifest: '/manifest.webmanifest',
+  appleWebApp: { capable: true, title: 'Fatma', statusBarStyle: 'default' },
   openGraph: {
     type: 'website',
     locale: 'ar_EG',
@@ -86,7 +89,10 @@ export default function RootLayout({
       className={`${playfair.variable} ${inter.variable} ${cairo.variable} ${caveat.variable}`}
     >
       <body className="min-h-screen bg-[#F8F1EB] font-cairo text-[#292522] antialiased">
-        <I18nProvider defaultLocale="ar">{children}</I18nProvider>
+        <I18nProvider defaultLocale="ar">
+          {children}
+          <RegisterSW />
+        </I18nProvider>
       </body>
     </html>
   );
